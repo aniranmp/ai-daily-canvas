@@ -1,0 +1,14 @@
+import { bindings, defineConfig, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: {
+    name: "ai-daily-canvas-bot",
+    entrypoint,
+    compatibilityDate: "2026-12-27",
+    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
+    env: {
+      AI: bindings.ai(),
+    },
+  },
+});
