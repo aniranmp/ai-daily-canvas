@@ -6,7 +6,7 @@ export default defineConfig({
     name: "ai-daily-canvas-bot",
     entrypoint,
     compatibilityDate: "2026-12-27",
-    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
+    triggers: [triggers.scheduled({ schedule: "30 * * * *" })],
     env: {
       AI: bindings.ai(),
     },
