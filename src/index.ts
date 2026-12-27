@@ -1,8 +1,7 @@
 const TEXT_MODEL = "@cf/zai-org/glm-4.7-flash";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 const CHANNEL = "@aiDailyCanvas";
-const TIME_ZONE = "America/New_York";
-const POST_HOURS = new Set([9, 15, 21]);
+const TIME_ZONE = "Asia/Tehran";
 
 interface WorkersAI {
   run(model: string, inputs: Record<string, unknown>): Promise<any>;
@@ -209,7 +208,7 @@ export default {
     ctx: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<void> {
     const local = getLocalParts(controller.scheduledTime);
-    if (local.minute !== 0 || !POST_HOURS.has(local.hour)) return;
+    if (local.minute !== 0) return;
 
     ctx.waitUntil(
       publishOne(env).catch((error) => {
