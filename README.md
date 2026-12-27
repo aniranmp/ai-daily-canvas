@@ -42,13 +42,13 @@ The Worker uses the Workers AI binding named `AI`; it is declared in `cloudflare
 
 ## Schedule
 
-The Cron Trigger runs hourly at minute 0. The Worker checks New York local time and publishes only at:
+The Worker publishes **one image at the start of every Tehran hour (24 images per day)**.
 
-- 09:00 America/New_York
-- 15:00 America/New_York
-- 21:00 America/New_York
+- Time zone: `Asia/Tehran` (IRST, UTC+03:30)
+- Local posting times: `00:00` through `23:00`, every hour
+- Cloudflare Cron expression: `30 * * * *` (minute 30 of every UTC hour)
 
-Using an IANA timezone in the Worker keeps posting times aligned with daylight-saving changes. Cron itself is UTC-based.
+Cloudflare Cron Triggers execute in UTC. Since Tehran is UTC+03:30, minute 30 UTC corresponds to the top of the hour in Tehran. The Worker also checks the local minute using the IANA time-zone name `Asia/Tehran`.
 
 ## Endpoints
 
@@ -75,7 +75,7 @@ This project uses Cloudflare's `cloudflare.config.ts` format. Do not add a Wrang
 
 ## Cost notes
 
-Workers AI includes a daily free allocation of 10,000 Neurons on the Workers Free plan. Actual usage depends on image dimensions, text output, model rates, and changes to Cloudflare pricing or limits. Monitor usage in the Workers AI dashboard. This project is designed to fit the free allocation for three 1024 × 1024 images daily, but the free allowance is not an unconditional guarantee of zero cost.
+Workers AI includes a daily free allocation of 10,000 Neurons on the Workers Free plan. At the current listed rate of 104.20 Neurons per 1024 × 1024 FLUX.2 Klein 4B output, 24 images use about 2,500.8 Neurons per day, before text generation. The text model adds usage, and actual totals vary with model output and pricing changes. This workload is currently expected to remain below the 10,000-Neuron daily allocation, provided other Workers AI usage on the same account does not consume the remaining allowance. Monitor usage in the Workers AI dashboard. The free allocation is not an unconditional guarantee of zero cost.
 
 ## Content notes
 
