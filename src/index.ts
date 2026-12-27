@@ -71,11 +71,31 @@ async function createIdea(env: Env): Promise<Idea> {
           "Invent one fresh image concept. Return exactly this format and nothing else:\nTITLE: a short evocative title\nPROMPT: one detailed image-generation prompt (roughly 80-140 words) describing composition, subject, lighting, materials, atmosphere, and visual style. Do not request text, lettering, watermarks, signatures, or logos in the image.",
       },
     ],
-    max_tokens: 260,
-    temperature: 1.05,
+    max_tokens: 320,
+    temperature: 0.9,
+    // GLM-4.7-Flash enables reasoning by default; disable it so the output
+    // budget is spent on the image idea rather than hidden reasoning tokens.
+    chat_template_kwargs: { enable_thinking: false },
   });
 
-  const raw = result?.response ?? result?.choices?.[0]?.message?.content ?? "";
+  const message = result?.choices?.[0]?.message;
+  const content = message?.content;
+  const raw =
+    typeof content === "string"
+      ? content
+      : Array.isArray(content)
+        ? content.map((part: any) => part?.text ?? "").join("\n")
+        : typeof result?.response === "string"
+          ? result.response
+          : "";
+
+  if (!raw.trim()) {
+    const finishReason = result?.choices?.[0]?.finish_reason ?? "unknown";
+    throw new Error(
+      `Text model returned no visible content (finish_reason=${finishReason}). Check model output settings.`,
+    );
+  }
+
   return parseIdea(raw);
 }
 
